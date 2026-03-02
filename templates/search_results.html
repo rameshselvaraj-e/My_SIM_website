@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Search: {{ query }} — ServerVault{% endblock %}
+
+{% block extra_styles %}
+<style>
+  .page-header { margin-bottom: 2rem; }
+  .page-title { font-size: 1.6rem; font-weight: 800; }
+  .page-subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left; padding: 10px 14px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 12px 14px; font-size: 0.88rem; vertical-align: middle; }
+  .td-mono { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); }
+  .actions { display: flex; gap: 6px; }
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+  .highlight { background: rgba(0,229,160,0.2); border-radius: 3px; padding: 1px 3px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">Search Results</div>
+  <div class="page-subtitle">
+    {% if servers %}{{ servers|length }} result(s) for "{{ query }}"{% else %}No results for "{{ query }}"{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  {% if servers %}
+  <table>
+    <thead>
+      <tr>
+        <th>Server Name</th><th>IP Address</th><th>OS</th>
+        <th>Location</th><th>Status</th><th>Owner</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in servers %}
+      <tr>
+        <td style="font-weight:700"><a href="/view/{{ s.id }}" style="transition:color 0.2s" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color=''">{{ s.name }}</a></td>
+        <td class="td-mono">{{ s.ip_address }}</td>
+        <td>{{ s.os }}</td>
+        <td>{{ s.location }}</td>
+        <td><span class="badge badge-{{ s.status.lower() }}">{{ s.status }}</span></td>
+        <td>{{ s.owner }}</td>
+        <td>
+          <div class="actions">
+            <a href="/view/{{ s.id }}" class="btn btn-secondary btn-sm">View</a>
+            <a href="/edit/{{ s.id }}" class="btn btn-secondary btn-sm">Edit</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div style="font-size:2.5rem;margin-bottom:1rem;opacity:0.3">🔍</div>
+    <p>No servers match <strong>"{{ query }}"</strong>. <a href="/" style="color:var(--accent)">Go back to dashboard →</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

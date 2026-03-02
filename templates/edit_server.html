@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ server.name }} — ServerVault{% endblock %}
+
+{% block extra_styles %}
+<style>
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 0.78rem; font-weight: 700; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+  input, select, textarea {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 10px 14px;
+    font-family: 'Syne', sans-serif; font-size: 0.9rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,160,0.08); }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-actions { display: flex; gap: 10px; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .page-header { margin-bottom: 2rem; }
+  .page-title { font-size: 1.6rem; font-weight: 800; }
+  .page-subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+  .required { color: var(--danger); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">Edit Server</div>
+  <div class="page-subtitle">{{ server.ip_address }} · ID #{{ server.id }}</div>
+</div>
+
+<div class="card">
+  <form method="POST" action="/edit/{{ server.id }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Server Name <span class="required">*</span></label>
+        <input type="text" name="name" required value="{{ server.name }}">
+      </div>
+      <div class="form-group">
+        <label>IP Address <span class="required">*</span></label>
+        <input type="text" name="ip_address" required value="{{ server.ip_address }}">
+      </div>
+      <div class="form-group">
+        <label>Type <span class="required">*</span></label>
+	<select name="type" required>
+	  <option value="Physical"  {% if server.type == 'Physical'  %}selected{% endif %}>Physical</option>
+	  <option value="Virtual" {% if server.type == 'Virtual' %}selected{% endif %}>Virtual</option>
+	</select>
+      </div>
+      <div class="form-group">
+        <label>Operating System <span class="required">*</span></label>
+        <input type="text" name="os" required value="{{ server.os }}">
+      </div>
+      <div class="form-group">
+        <label>Status <span class="required">*</span></label>
+        <select name="status" required>
+          <option value="Online"      {% if server.status == 'Online' %}selected{% endif %}>Online</option>
+          <option value="Offline"     {% if server.status == 'Offline' %}selected{% endif %}>Offline</option>
+          <option value="Maintenance" {% if server.status == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>CPU Cores <span class="required">*</span></label>
+        <input type="number" name="cpu_cores" required min="1" value="{{ server.cpu_cores }}">
+      </div>
+      <div class="form-group">
+        <label>RAM (GB) <span class="required">*</span></label>
+        <input type="number" name="ram_gb" required step="0.01" min="0" value="{{ server.ram_gb }}">
+      </div>
+      <div class="form-group">
+        <label>Storage (TB) <span class="required">*</span></label>
+        <input type="number" name="storage_tb" required step="0.01" min="0" value="{{ server.storage_tb }}">
+      </div>
+      <div class="form-group">
+        <label>Location <span class="required">*</span></label>
+        <input type="text" name="location" required value="{{ server.location }}">
+      </div>
+      <div class="form-group full">
+        <label>Owner / Team <span class="required">*</span></label>
+        <input type="text" name="owner" required value="{{ server.owner }}">
+      </div>
+      <div class="form-group full">
+        <label>Notes</label>
+        <textarea name="notes">{{ server.notes }}</textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="/view/{{ server.id }}" class="btn btn-secondary">Cancel</a>
+      <form method="POST" action="/delete/{{ server.id }}" style="margin-left:auto" onsubmit="return confirm('Delete {{ server.name }}?')">
+        <button type="submit" class="btn btn-danger">Delete Server</button>
+      </form>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}{{ server.name }} — ServerVault{% endblock %}
+
+{% block extra_styles %}
+<style>
+  .server-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+  }
+  .server-title { font-size: 2rem; font-weight: 800; }
+  .server-meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .meta-tag {
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 3px 10px; border-radius: 5px; font-size: 0.78rem;
+    font-family: 'JetBrains Mono', monospace; color: var(--muted);
+  }
+  .header-actions { display: flex; gap: 8px; }
+
+  .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .detail-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem 1.2rem;
+  }
+  .detail-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; font-weight: 700; margin-bottom: 6px; }
+  .detail-value { font-size: 1.2rem; font-weight: 700; }
+  .detail-value.mono { font-family: 'JetBrains Mono', monospace; font-size: 1rem; }
+
+  .spec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .spec-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-key { font-size: 0.82rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .spec-val { font-size: 0.88rem; font-weight: 600; }
+  .notes-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem; font-size: 0.88rem; color: var(--text);
+    line-height: 1.6; min-height: 60px;
+  }
+  .notes-box.empty { color: var(--muted); font-style: italic; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="server-header">
+  <div>
+    <div class="server-title">{{ server.name }}</div>
+    <div class="server-meta">
+      <span class="badge badge-{{ server.status.lower() }}">{{ server.status }}</span>
+      <span class="badge badge-{{ server.type.lower() }}">{{ server.type }}</span>
+      <span class="meta-tag">ID #{{ server.id }}</span>
+      <span class="meta-tag">{{ server.ip_address }}</span>
+      <span class="meta-tag">Added {{ server.created_at.strftime('%b %d, %Y') if server.created_at else 'N/A' }}</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <a href="/edit/{{ server.id }}" class="btn btn-primary">Edit Server</a>
+    <a href="/" class="btn btn-secondary">← Back</a>
+  </div>
+</div>
+
+<!-- Quick stats -->
+<div class="detail-grid">
+  <div class="detail-card">
+    <div class="detail-label">CPU</div>
+    <div class="detail-value">{{ server.cpu_cores }} <span style="font-size:0.8rem;color:var(--muted);font-weight:400">cores</span></div>
+  </div>
+  <div class="detail-card">
+    <div class="detail-label">RAM</div>
+    <div class="detail-value">{{ server.ram_gb }} <span style="font-size:0.8rem;color:var(--muted);font-weight:400">GB</span></div>
+  </div>
+  <div class="detail-card">
+    <div class="detail-label">Storage</div>
+    <div class="detail-value">{{ server.storage_tb }} <span style="font-size:0.8rem;color:var(--muted);font-weight:400">TB</span></div>
+  </div>
+</div>
+
+<!-- Details -->
+<div class="card" style="margin-bottom:1rem">
+  <div style="font-size:0.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem;font-family:'JetBrains Mono',monospace">Server Details</div>
+  <div class="spec-grid">
+    <div>
+      <div class="spec-row"><span class="spec-key">Operating System</span><span class="spec-val">{{ server.os }}</span></div>
+      <div class="spec-row"><span class="spec-key">IP Address</span><span class="spec-val" style="font-family:'JetBrains Mono',monospace">{{ server.ip_address }}</span></div>
+      <div class="spec-row"><span class="spec-key">Type</span><span class="spec-val">{{ server.type }}</span></div>
+      <div class="spec-row"><span class="spec-key">Location</span><span class="spec-val">{{ server.location }}</span></div>
+    </div>
+    <div>
+      <div class="spec-row"><span class="spec-key">Owner / Team</span><span class="spec-val">{{ server.owner }}</span></div>
+      <div class="spec-row"><span class="spec-key">Created</span><span class="spec-val">{{ server.created_at.strftime('%Y-%m-%d %H:%M') if server.created_at else 'N/A' }}</span></div>
+      <div class="spec-row"><span class="spec-key">Last Updated</span><span class="spec-val">{{ server.updated_at.strftime('%Y-%m-%d %H:%M') if server.updated_at else 'N/A' }}</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Notes -->
+<div class="card">
+  <div style="font-size:0.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.8rem;font-family:'JetBrains Mono',monospace">Notes</div>
+  <div class="notes-box {% if not server.notes %}empty{% endif %}">
+    {{ server.notes if server.notes else 'No notes added.' }}
+  </div>
+</div>
+{% endblock %}

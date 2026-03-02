@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Server Inventory Management{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c23;
+    --border: #1f2430;
+    --accent: #00e5a0;
+    --accent2: #0099ff;
+    --warn: #ff6b35;
+    --danger: #ff3b5c;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --online: #00e5a0;
+    --offline: #ff3b5c;
+    --maintenance: #f59e0b;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0,229,160,0.07), transparent);
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ── Navbar ── */
+  .navbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 60px;
+    background: rgba(17,19,24,0.9);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.1rem; font-weight: 800; letter-spacing: -0.5px;
+  }
+  .nav-brand .dot { color: var(--accent); }
+  .nav-links { display: flex; align-items: center; gap: 0.5rem; }
+  .nav-links a {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600;
+    color: var(--muted); transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--surface2); }
+  .nav-links a.active { color: var(--accent); }
+  .btn-nav {
+    background: var(--accent) !important; color: #000 !important;
+    padding: 7px 16px !important; border-radius: 6px; font-weight: 700;
+  }
+  .btn-nav:hover { background: #00c988 !important; }
+
+  /* ── Search bar ── */
+  .search-form { display: flex; align-items: center; gap: 8px; }
+  .search-form input {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; width: 220px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .search-form input:focus { border-color: var(--accent); }
+  .search-form button {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); padding: 6px 12px; border-radius: 6px;
+    cursor: pointer; font-size: 0.8rem; transition: all 0.2s;
+  }
+  .search-form button:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ── Main layout ── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 2rem; }
+
+  /* ── Flash messages ── */
+  .flash { padding: 12px 18px; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .flash.success { background: rgba(0,229,160,0.1); border: 1px solid rgba(0,229,160,0.3); color: var(--accent); }
+  .flash.error   { background: rgba(255,59,92,0.1);  border: 1px solid rgba(255,59,92,0.3);  color: var(--danger); }
+
+  /* ── Status badges ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .badge::before { content:''; width:6px; height:6px; border-radius:50%; }
+  .badge-online  { background: rgba(0,229,160,0.12); color: var(--online);  border: 1px solid rgba(0,229,160,0.25); }
+  .badge-online::before  { background: var(--online); box-shadow: 0 0 6px var(--online); animation: pulse 2s infinite; }
+  .badge-offline { background: rgba(255,59,92,0.12);  color: var(--offline); border: 1px solid rgba(255,59,92,0.25); }
+  .badge-offline::before { background: var(--offline); }
+  .badge-maintenance { background: rgba(245,158,11,0.12); color: var(--maintenance); border: 1px solid rgba(245,158,11,0.25); }
+  .badge-maintenance::before { background: var(--maintenance); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 18px; border-radius: 7px; font-family: 'Syne', sans-serif;
+    font-size: 0.85rem; font-weight: 700; cursor: pointer; border: none;
+    transition: all 0.2s; letter-spacing: 0.3px;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #00c988; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,229,160,0.3); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--muted); }
+  .btn-danger { background: rgba(255,59,92,0.12); color: var(--danger); border: 1px solid rgba(255,59,92,0.25); }
+  .btn-danger:hover { background: rgba(255,59,92,0.2); }
+  .btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; padding: 2rem; font-size: 0.78rem; color: var(--muted);
+    border-top: 1px solid var(--border); margin-top: 3rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+</style>
+{% block extra_styles %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="/" class="nav-brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="4" rx="1"/><rect x="2" y="10" width="20" height="4" rx="1"/><rect x="2" y="17" width="20" height="4" rx="1"/><circle cx="18" cy="5" r="1" fill="#00e5a0" stroke="none"/><circle cx="18" cy="12" r="1" fill="#00e5a0" stroke="none"/><circle cx="18" cy="19" r="1" fill="#64748b" stroke="none"/></svg>
+    Server<span class="dot">Vault</span>
+  </a>
+
+  <form class="search-form" action="/search" method="GET">
+    <input type="text" name="q" placeholder="Search servers..." value="{{ request.args.get('q','') }}">
+    <button type="submit">⌕</button>
+  </form>
+
+  <div class="nav-links">
+    <a href="/" class="{{ 'active' if request.path == '/' }}">Dashboard</a>
+    <a href="/add" class="btn-nav {{ 'active' if request.path == '/add' }}">+ Add Server</a>
+  </div>
+</nav>
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  ServerVault &nbsp;·&nbsp; Server Inventory Management &nbsp;·&nbsp; Powered by Flask + MySQL
+</footer>
+</body>
+</html>
+
